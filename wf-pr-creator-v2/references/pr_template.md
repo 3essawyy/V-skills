@@ -1,36 +1,11 @@
-# Standard Pull Request Template (With Revision Stacker Support)
+# Standard Pull Request & Revision Thread Template
 
-Use this canonical layout when formatting initial Pull Requests or stacking iterative review revisions.
+Use this canonical layout when formatting initial Pull Requests or appending chronological review revisions.
 *(Do NOT include the PR title as an H1 here; it is supplied exclusively via the GitHub `--title` field to avoid repetition).*
 
 ```markdown
 <!-- ========================================================================= -->
-<!-- REVISION STACKER ZONE (Newest Revision on Top)                             -->
-<!-- When submitting follow-up review fixes, prepend a new block here.          -->
-<!-- ========================================================================= -->
-
-> ### 📢 Review Revisions & Follow-Up Notes (Revision R2 — YYYY-MM-DD)
-> **Latest Commit:** `<commit_sha>` (`<commit_message>`)  
-> **Review Verdict Addressed:** Summary of mentor / senior code review comments resolved in this round.
->
-> 1. **<Component / Fix Title> (`<path/to/file>` Line <NN>):**
->    - **Defect / Comment:** What was flagged by the reviewer or identified during verification.
->    - **Fix / Resolution:** Concrete architectural fix and technical justification.
->    - **PR Cross-Alignment:** (If applicable) Alignment across sibling PRs touching shared files to guarantee zero merge conflicts.
-> 2. **<Component 2>:**
->    - **Defect:** ...
->    - **Fix:** ...
-> 3. **Verification & Rerun Parameters:**
->    - Parameters to replicate green verification (e.g., `SUITE_NAME`, `Branch`, `Node`, Jenkins job URL).
-
-> ### 📢 Review Revisions & Follow-Up Notes (Revision R1 — YYYY-MM-DD)
-> **Latest Commit:** `<previous_sha>` (`<previous_message>`)  
-> **Review Verdict Addressed:** Initial round of review comments addressed...
-
----
-
-<!-- ========================================================================= -->
-<!-- CUMULATIVE CANONICAL PR CORE (Reflects Total State of the Feature)         -->
+<!-- CANONICAL PR CORE (Initial PR Body — Left Intact on GitHub)                -->
 <!-- ========================================================================= -->
 
 ## 🎯 Executive Overview & Architectural Context
@@ -52,42 +27,69 @@ A clear, high-signal narrative explaining:
 
 ## 📂 Detailed File-by-File Changes
 
-### 1. `path/to/file1.ext` (<New File | Modified | Deleted>)
-* **What Changed:**
-  - Bulleted summary of specific functions, classes, configuration keys, or regexes changed.
-* **Why:**
-  - Architectural rationale, bug explanation, or interface compliance justifying the edit.
+| File Path | Architectural Role & Summary of Changes |
+| :--- | :--- |
+| `path/to/core_file.py` | Added `<method_name>` to handle `<responsibility>`; prevents `<issue>`. |
+| `path/to/test_suite.py` | Implemented test coverage for `<condition>` validating `<state>`. |
+| `path/to/config.json` | Updated `<parameter>` threshold to `<value>`. |
 
-```<language>
-// Highlight critical diff snippet or new implementation pattern
-```
+<details>
+<summary>🔍 <b>Deep Dive Code Rationales & Method Level Explanations</b> (Click to Expand)</summary>
 
-### 2. `path/to/file2.ext` (<New File | Modified | Deleted>)
-* **What Changed:**
-  - Bulleted summary of changes.
-* **Why:**
-  - Rationale for the change.
+### 1. `path/to/core_file.py`
+- **What Changed:** Added `validate_tokens()` check before initiating connection loop.
+- **Why:** Prevents socket deadlock when incoming auth tokens expire mid-session.
+- **Key Code Snippet:**
+  ```python
+  if token.is_expired():
+      refresh_auth_session()
+  ```
+
+### 2. `path/to/test_suite.py`
+- **What Changed:** Added automated negative assertion for timeout edge case.
+- **Why:** Verifies error code 408 is gracefully handled without uncaught exceptions.
+
+</details>
 
 ---
 
 ## 🔗 Verification Evidence & Test Execution Report
-Concrete, verifiable proof that the code works as expected:
-* **Automated Test Results:** Command executed and pass/fail summary (e.g., `pytest`, `mvn test`, `npm test`).
-* **CI/CD Pipeline Evidence:** Direct hyperlink or build ID to passing CI/CD orchestrator run:
-  👉 [View CI Build Report](<URL>)
-* **Log Snippets / Terminal Proof:** Console excerpt demonstrating green exit status or expected behavior.
+- **Local Test Execution:** `pytest` / `mvn test` pass rate: **`X / X passed (100%)`**.
+- **Automated CI Build:** [Job Name / Execution #NN](https://<ci-server>/job/<job_name>/<build_id>/)
+- **Live Verification Log / Artifact:**
+  ```text
+  [PASS] TestScenario_01_AuthTraversal: Expected 200, Received 200 (Duration: 1.2s)
+  [PASS] TestScenario_02_TimeoutRecovery: Handled gracefully (Duration: 0.8s)
+  ```
 
 ---
 
 ## ⚠️ Post-Merge Action Required
-Explicit operational or configuration tasks required immediately after merge:
-* **Configuration Repointing:** Batch scripts, environment variables, or config branches that must be repointed back to default branches (e.g., `dev` or `main`).
-* **Feature Flags / Secrets:** Any environment variables or tokens that must be activated on deployment.
-* **Downstream Dependencies:** Other repositories, PRs, or microservices that need to be triggered or synced.
-* *(If no post-merge action is required, explicitly state: "None. Zero downstream migration or config repointing required.")*
+- [ ] Notify deployment orchestrator for downstream dependency trigger.
+- [ ] *(Or explicitly state: "None. Zero downstream migration or runtime intervention required.")*
+
+<!-- ========================================================================= -->
+<!-- REVISION THREAD COMMENTS (Chronological Order at Bottom)                  -->
+<!-- When review feedback is addressed, append a new block below and dispatch  -->
+<!-- as a comment to the PR discussion thread via 'gh pr comment <pr_number>'. -->
+<!-- ========================================================================= -->
 
 ---
 
-## 🔀 GitHub Enterprise Compare URL
-* [Compare `<target_branch>...<source_branch>` on GitHub Enterprise](https://<server>/<org>/<repo>/compare/<target_branch>...<source_branch>?expand=1)
+## 📢 Review Revision Notes (Revision R1 — YYYY-MM-DD)
+**Latest Commit:** `<commit_sha>` (`<commit_message>`)  
+**Review Feedback Addressed:** Summary of code review comments resolved in this round.
+
+1. **<Component / Fix Title> (`<path/to/file>` Line <NN>):**
+   - **Defect / Comment:** What was flagged by the reviewer.
+   - **Fix / Resolution:** Concrete architectural fix and technical justification.
+   - **PR Cross-Alignment:** (If applicable) Alignment across sibling PRs.
+2. **Verification & Rerun Parameters:**
+   - Exact test runner command, parameters, or CI build link.
+
+---
+
+## 📢 Review Revision Notes (Revision R2 — YYYY-MM-DD)
+**Latest Commit:** `<commit_sha>` (`<commit_message>`)  
+**Review Feedback Addressed:** Second round review comments addressed...
 ```
