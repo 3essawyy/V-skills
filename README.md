@@ -1,6 +1,6 @@
-# Universal Agent Skills for Gemini CLI
+# Universal Agent Skills for Claude Code
 
-A curated, production-tested suite of **Quality-of-Life (QoL)** skills for [Gemini CLI](https://github.com/google/gemini-cli). These skills expand your CLI agent's capabilities across technical documentation styling, presentation ingestion, architectural stress-testing, and Git workflow automation.
+A curated, production-tested suite of **Quality-of-Life (QoL)** skills for [Claude Code](https://code.claude.com/docs/en/skills). These skills expand your agent's capabilities across technical documentation styling, presentation ingestion, architectural stress-testing, and Git workflow automation.
 
 ---
 
@@ -26,20 +26,18 @@ A curated, production-tested suite of **Quality-of-Life (QoL)** skills for [Gemi
 
 ## 📦 Installation & Setup
 
-Gemini CLI automatically discovers skills residing in your personal configuration directory:
+Claude Code automatically discovers skills in your personal skills directory (`~/.claude/skills/<skill-name>/SKILL.md`).
 
-### 1. Clone into your Gemini skills directory
+### 1. Clone into your Claude Code skills directory
 ```bash
 # Windows (PowerShell)
-cd $HOME\.gemini
-git clone https://github.com/3essawyy/V-skills.git skills
+git clone https://github.com/3essawyy/V-skills.git $HOME\.claude\skills
 
 # macOS / Linux
-cd ~/.gemini
-git clone https://github.com/3essawyy/V-skills.git skills
+git clone https://github.com/3essawyy/V-skills.git ~/.claude/skills
 ```
 
-If you already have a `~/.gemini/skills` directory, you can initialize this repo directly inside it or clone into a subfolder.
+If `~/.claude/skills` already has content, `git clone` will refuse to use it. Clone elsewhere and copy the skill folders you want into it.
 
 ### 2. Prerequisites
 * **Python 3.10+** (required for `convert-*` and `wf-session-archive` helper scripts):
@@ -51,10 +49,10 @@ If you already have a `~/.gemini/skills` directory, you can initialize this repo
 
 ## 🛠️ Usage
 
-Skills are activated dynamically by Gemini CLI based on your conversational intent and matching triggers. You can also explicitly request an agent to invoke a specific skill by name:
+Claude Code loads a skill when your request matches its description. You can also invoke one by name, as `/<skill-name>` or in plain words:
 
 ```text
-> Activate doc-merc-v7 and format this API guide.
+> /doc-merc-v7 format this API guide.
 > Use wf-pr-creator to prepare a Pull Request description for my active branch.
 > Grill me on this microservices migration plan.
 ```
