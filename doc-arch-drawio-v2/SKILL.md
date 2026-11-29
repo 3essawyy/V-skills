@@ -1,9 +1,9 @@
 ---
-name: doc-arch-drawio
-description: Specialized architectural diagram engineer for Draw.io (diagrams.net). Generates clean, aesthetic, anti-soup enterprise architecture diagrams using Valeo Executive Navy styling, telegraphic labels, explicit waypoint routing, and an autonomous closed-loop visual inspection engine (XML -> PNG -> Vision Audit -> Reiterate). Use when creating, revamping, beautifying, or structuring system architectures, pipelines, or workflow diagrams in .drawio format.
+name: doc-arch-drawio-v2
+description: Specialized architectural diagram engineer for Draw.io (diagrams.net). Generates clean, aesthetic, anti-soup enterprise architecture diagrams using Executive Navy styling, telegraphic labels, explicit waypoint routing, and an autonomous closed-loop visual inspection engine (XML -> PNG -> Vision Audit -> Reiterate). Use when creating, revamping, beautifying, or structuring system architectures, pipelines, or workflow diagrams in .drawio format.
 ---
 
-# Architectural Diagram Engineering Skill (`doc-arch-drawio`)
+# Architectural Diagram Engineering Skill (`doc-arch-drawio-v2`)
 ### Enterprise Systems Architecture Visualization & Anti-Soup Diagramming Engine
 
 `doc-arch-drawio` transforms complex, multi-agent pipelines and enterprise software systems into clean, readable, professional **Draw.io (`.drawio`)** diagrams. It enforces strict **Anti-Soup Architecture Laws**, eliminating walls of bulleted prose in favor of clear component boundaries, crisp visual hierarchy, explicit waypoint routing, and closed-loop visual self-validation.
@@ -78,7 +78,7 @@ Remediation / External:  #D97706  (Warm Amber) / Fill: #FFFBEB
 Alert / Deadlock:        #DC2626  (Coral Red) / Fill: #FEF2F2
 ```
 
-### Alternate: Valeo Executive Navy & Merc Palette (Dark Mode)
+### Alternate: Executive Navy & Merc Palette (Dark Mode)
 For high-contrast dark presentations:
 ```text
 Canvas Background:       #0B1329  (Deep Space Navy)
@@ -119,7 +119,7 @@ Every diagram created or updated by `doc-arch-drawio` must pass an automated clo
 1. **XML Generation / Refactoring:** Author the `.drawio` XML adhering to the 16:9 canvas (e.g. 1600x920), 40px gutters, and explicit waypoints for cross-card or feedback paths.
 2. **Headless PNG Compilation:** Execute the bundled headless CLI runner:
    ```powershell
-   python "C:\Users\yelessaw\.gemini\skills\doc-arch-drawio\scripts\export_drawio_png.py" "<path_to_diagram.drawio>" "<path_to_output.png>"
+   python "C:\Users\yelessaw\.gemini\skills\doc-arch-drawio-v2\scripts\export_drawio_png.py" "<path_to_diagram.drawio>" "<path_to_output.png>"
    ```
 3. **Multi-Modal Visual Inspection:** Call `read_file` on the resulting PNG to visually inspect the rendered artifact:
    - *Line Collision Audit:* Confirm no connector crosses through any unrelated card body or text label.

@@ -1,15 +1,24 @@
 # ==============================================================================
 # Enterprise & Proprietary Skills (Excluded from Public Git Tracking)
 # ==============================================================================
+CONFIDENTIAL.md
 audit-dashing-ui/
 convert-docx2md-v4/
 convert-md2docx-v2/
 convert-md2docx-v3/
+git-push-helper/
+jenkins-ci-helpers/
 review-jenkins/
 review-restassured/
 review-test-automation/
+test-lifecycle-executor/
+ui-test-lifecycle-executor/
 wf-ihi-feature-wrapping/
 wf-ihi-testing-guide/
+
+# Legacy unsanitized archives
+archive/convert-md2docx/
+archive/doc-arch-drawio/
 
 # ==============================================================================
 # Python Artifacts & Bytecode

@@ -5,10 +5,10 @@ description: Consolidates, updates master findings, and archives active session 
 
 # Session Wrap and Archive
 
-This skill provides a standardized, cross-project workflow to synthesize active session logs into consolidated **Master Findings** and archive legacy logs into **`deprecated_archive/`**.
+This skill provides a standardized, cross-project workflow to synthesize active session logs into consolidated **Master Findings**, archive legacy logs into **`deprecated_archive/`**, and synchronize the project's task management context bank (`docs/tasks/`).
 
 ## Why Session Archiving Matters
-As projects grow, raw session markdown logs accumulate in `docs/sessions/`. These logs often contain temporary false leads, debugging dead-ends, and outdated assumptions. If left in active context, they become **"poison context"** for AI agents. This skill purifies active project knowledge into durable Master Journey files while safely preserving raw history behind explicit warning headers.
+As projects grow, raw session markdown logs accumulate in `docs/sessions/`. These logs often contain temporary false leads, debugging dead-ends, and outdated assumptions. If left in active context, they become **"poison context"** for AI agents. This skill purifies active project knowledge into durable Master Journey files while safely preserving raw history behind explicit warning headers and keeping active task cards aligned with verified truth.
 
 ---
 
@@ -23,7 +23,7 @@ docs/sessions/
 │   ├── II_Journey_of_...md
 │   └── ...
 ├── deprecated_archive/    # Historical logs prepended with [!WARNING] (not to be read by agents)
-│   ├── 1._session_...md
+│   ├── 01._session_...md
 │   └── ...
 └── (top-level)            # Clean root; only holds brand new or currently active session logs
 ```
@@ -89,16 +89,34 @@ Once the master findings are written and confirmed:
      > This session log contains outdated context, historical assumptions, and potentially obsolete decisions. It is kept strictly for historical tracking. Do not use this file for LLM decision-making or active context ingestion. Please refer to the consolidated Master files in `docs/sessions/master_findings/` or current documentation for the accurate, verified project state.
      ```
    - Moves each processed file into `docs/sessions/deprecated_archive/`.
+   - Automatically synchronizes task card references in `docs/tasks/` to prevent broken links.
 
 ---
 
-### Phase 5: Verification & Quality Check
+### Phase 5: Task Bank & Context Synchronization
+
+When session files are moved into `deprecated_archive/`, the project context bank (`docs/tasks/`) must be reconciled:
+
+1. **Schema Separation:** Ensure task cards in `docs/tasks/open/` and `docs/tasks/closed/` reflect the 3-tier session governance:
+   - `master_findings`: The authoritative Roman numeral files in `docs/sessions/master_findings/` that define the verified ground-truth for this task.
+   - `active_sessions`: Active, in-flight session logs still at `docs/sessions/` root.
+   - `historical_sessions`: Archived logs moved to `docs/sessions/deprecated_archive/` (kept for audit trail, never primary context).
+2. **Path Reconciliation:** Re-link any references pointing to `docs/sessions/<session_name>.md` to `docs/sessions/deprecated_archive/<session_name>.md`.
+3. **Master Task Board Alignment:** Update `docs/tasks/README.md` portfolio table so the sessions column highlights the authoritative Master Finding rather than obsolete, archived session numbers.
+
+---
+
+### Phase 6: Verification & Quality Check
 
 1. Verify that `docs/sessions/` is clean:
    - Subdirectory `master_findings/` holds the updated or newly created Journey files.
    - Subdirectory `deprecated_archive/` holds the archived logs with warning headers.
-   - The root of `docs/sessions/` contains no orphaned raw session files.
-2. Provide a concise, high-signal report to the user summarizing:
+   - The root of `docs/sessions/` contains only currently active in-flight session files.
+2. Verify that `docs/tasks/` contains zero broken session links:
+   - All archived session references point to `docs/sessions/deprecated_archive/`.
+   - Task cards cite their primary `master_findings/` files in frontmatter.
+3. Provide a concise, high-signal report to the user summarizing:
    - Which master findings files were modified or created.
    - List of session files successfully moved to `deprecated_archive/`.
+   - Number of task cards synchronized in `docs/tasks/`.
    - Clean state confirmation of `docs/sessions/`.

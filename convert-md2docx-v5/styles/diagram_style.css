@@ -1,0 +1,21 @@
+/* convert-md2docx-v4 Ultra-HD Diagram Styling */
+* {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  -webkit-font-smoothing: antialiased !important;
+  text-rendering: optimizeLegibility !important;
+}
+
+text {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  font-weight: 500 !important;
+}
+
+.node text, .label text {
+  font-size: 13.5px !important;
+}
+
+.edgeLabel {
+  background-color: rgba(255, 255, 255, 0.90) !important;
+  border-radius: 4px;
+  padding: 2px 4px;
+}

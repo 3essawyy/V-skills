@@ -1,8 +1,9 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
-archive_sessions.py - Deterministic session log archiver.
-Prepends the universal deprecation warning to active session logs and moves them
-to docs/sessions/deprecated_archive/ safely and idempotently.
+archive_sessions.py - Deterministic session log archiver & context synchronizer.
+Prepends the universal deprecation warning to active session logs, moves them
+to docs/sessions/deprecated_archive/ safely and idempotently, and synchronizes
+task cards in docs/tasks/ to prevent broken links and context poisoning.
 """
 
 import os
@@ -43,11 +44,74 @@ def find_sessions_dir(explicit_path=None):
 
     raise FileNotFoundError("Could not locate 'docs/sessions' directory. Please specify with --dir.")
 
+def find_tasks_dir(sessions_dir, explicit_tasks_dir=None):
+    if explicit_tasks_dir:
+        p = Path(explicit_tasks_dir).resolve()
+        if p.exists() and p.is_dir():
+            return p
+        return None
+
+    candidates = [
+        sessions_dir.parent / "tasks",
+        Path.cwd() / "docs" / "tasks",
+        Path.cwd() / "tasks",
+    ]
+    for c in candidates:
+        if c.exists() and c.is_dir():
+            return c.resolve()
+    return None
+
+def sync_task_references(tasks_dir, moved_filenames, dry_run=False):
+    if not tasks_dir or not tasks_dir.exists():
+        return 0
+
+    task_files = [
+        p for p in tasks_dir.rglob("*.md")
+        if p.is_file()
+    ]
+
+    synced_count = 0
+    for task_file in sorted(task_files):
+        try:
+            with open(task_file, "r", encoding="utf-8") as f:
+                content = f.read()
+        except Exception as err:
+            print(f"  [ERROR] reading task card {task_file.name}: {err}", file=sys.stderr)
+            continue
+
+        original_content = content
+        for fname in moved_filenames:
+            patterns = [
+                (f"docs/sessions/{fname}", f"docs/sessions/deprecated_archive/{fname}"),
+                (f"sessions/{fname}", f"sessions/deprecated_archive/{fname}"),
+            ]
+            for old_p, new_p in patterns:
+                if old_p in content:
+                    content = content.replace(old_p, new_p)
+
+        if content != original_content:
+            rel_name = task_file.relative_to(tasks_dir.parent) if tasks_dir.parent in task_file.parents else task_file.name
+            if dry_run:
+                print(f"  [DRY-RUN] Would update task references in: {rel_name}")
+                synced_count += 1
+            else:
+                try:
+                    with open(task_file, "w", encoding="utf-8") as f:
+                        f.write(content)
+                    print(f"  [TASK-SYNC] Updated references in: {rel_name}")
+                    synced_count += 1
+                except Exception as err:
+                    print(f"  [ERROR] writing task card {task_file.name}: {err}", file=sys.stderr)
+
+    return synced_count
+
 def main():
-    parser = argparse.ArgumentParser(description="Archive active session markdown logs into deprecated_archive.")
+    parser = argparse.ArgumentParser(description="Archive active session markdown logs into deprecated_archive and synchronize task cards.")
     parser.add_argument("--dir", help="Path to docs/sessions directory", default=None)
     parser.add_argument("--files", nargs="*", help="Specific session file names or paths to archive (optional)")
     parser.add_argument("--dry-run", action="store_true", help="Simulate actions without modifying or moving files")
+    parser.add_argument("--tasks-dir", help="Path to docs/tasks directory (optional, auto-detected)", default=None)
+    parser.add_argument("--no-sync-tasks", action="store_true", help="Disable automatic task card reference synchronization")
     args = parser.parse_args()
 
     try:
@@ -86,7 +150,7 @@ def main():
     print(f"Destination archive: {archive_dir}")
     print(f"Found {len(candidates)} session file(s) to process:\n")
 
-    processed_count = 0
+    processed_files = []
     for file_path in candidates:
         dest_path = archive_dir / file_path.name
         
@@ -106,7 +170,7 @@ def main():
 
         if args.dry_run:
             print(f"  [DRY-RUN] Would annotate and move: {file_path.name} -> deprecated_archive/")
-            processed_count += 1
+            processed_files.append(file_path.name)
             continue
 
         try:
@@ -121,11 +185,21 @@ def main():
                 dest_path.unlink()
             shutil.move(str(file_path), str(dest_path))
             print(f"  [ARCHIVED] {file_path.name} -> deprecated_archive/{dest_path.name}")
-            processed_count += 1
+            processed_files.append(file_path.name)
         except Exception as err:
             print(f"  [ERROR] moving {file_path.name}: {err}", file=sys.stderr)
 
-    print(f"\nSummary: Successfully processed and archived {processed_count}/{len(candidates)} file(s).")
+    print(f"\nSummary: Successfully processed and archived {len(processed_files)}/{len(candidates)} session file(s).")
+
+    if not args.no_sync_tasks and processed_files:
+        tasks_dir = find_tasks_dir(sessions_dir, args.tasks_dir)
+        if tasks_dir:
+            print(f"\nSynchronizing task cards in: {tasks_dir}")
+            synced = sync_task_references(tasks_dir, processed_files, dry_run=args.dry_run)
+            action_label = "Would synchronize" if args.dry_run else "Synchronized"
+            print(f"Task Sync Summary: {action_label} references in {synced} task card file(s).")
+        else:
+            print("\nNote: No 'docs/tasks' directory found for synchronization.")
 
 if __name__ == "__main__":
     main()

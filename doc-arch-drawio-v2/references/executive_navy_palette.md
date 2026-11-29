@@ -1,4 +1,4 @@
-# Valeo Architectural Diagram Palettes
+# Executive Architectural Diagram Palettes
 
 Design tokens and hexadecimal codes for Draw.io architectural diagrams. Prioritizes the **Clean Enterprise Light Palette** for superior day-to-day legibility, contrast, and zero eye strain.
 
